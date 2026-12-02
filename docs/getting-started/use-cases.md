@@ -335,12 +335,14 @@ Show each value's `label` when it has one, else its `name`, and filter on
 ```
 
 `incompleteFacets` lists the facets with more values than the response
-contains (the `inLanguage` list above is shortened). Show a "Show more" link on those, and when it is clicked, repeat the
-search with `facetSize` for that facet, up to `search.facetSize.max` in
-[`/capabilities`](./capabilities.md#searchfacetsize):
+contains (the `inLanguage` list above is shortened). Show a "Show more" link
+on those, and when it is clicked, repeat the search with `facetSize` for that
+facet, up to `search.facetSize.max` in
+[`/capabilities`](./capabilities.md#searchfacetsize). Send `limit: 0` to get
+the Facet values without the entities again:
 
 ```json
-{ "query": "language", "facetSize": { "inLanguage": 100 } }
+{ "query": "language", "limit": 0, "facetSize": { "inLanguage": 100 } }
 ```
 
 ## Performance Tips

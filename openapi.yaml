@@ -600,11 +600,14 @@ paths:
                     Requires `boundingBox`; a request with `geohashPrecision` and no `boundingBox` MUST be rejected with a 400 `ValidationError`. Like `boundingBox`, it is valid only when the implementation declares `search.geo.supported` as `true`.
                   example: 7
                 limit:
-                  description: Maximum number of entities to return per page.
+                  description: |
+                    Maximum number of entities to return per page.
+
+                    With `limit: 0`, `entities` is empty, and `total`, `facets` and `incompleteFacets` are returned as usual. A client uses it to get Facet values only, for example for "Show more".
                   example: 100
                   type: integer
                   format: int32
-                  minimum: 1
+                  minimum: 0
                   maximum: 1000
                   default: 100
                 offset:
@@ -3302,9 +3305,10 @@ components:
           inLanguage: 2
 
     ShowMoreSearchRequest:
-      summary: Example search asking for more Facet values of one facet
+      summary: Example search asking for more Facet values of one facet, and no entities
       value:
         query: "language"
+        limit: 0
         facetSize:
           inLanguage: 100
 
