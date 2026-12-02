@@ -35,6 +35,10 @@
       "quoteStyle": "single"
     }
   },
+  "markdown": {
+    "parser": { "frontmatter": true },
+    "formatter": { "formatEmbeds": false }
+  },
   "json": {
     "formatter": {
       "enabled": true

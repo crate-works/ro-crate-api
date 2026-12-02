@@ -197,8 +197,8 @@ no entities are touched. Retry is always safe.
   it, finalise again. `errors` is cleared when the next finalise is
   accepted.
 - **Non-validation failure** (materialisation crash, backend outage, or the
-  target RO-Crate having been [deleted
-  mid-deposit](./lifecycle#open-deposits-when-the-ro-crate-is-deleted)) also
+  target RO-Crate having been
+  [deleted mid-deposit](./lifecycle#open-deposits-when-the-ro-crate-is-deleted)) also
   returns the deposit to `open` with the failure recorded; the synchronous
   path gets a `5xx`. There is no terminal `failed` state — retry, or abort
   to walk away.
