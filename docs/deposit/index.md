@@ -133,7 +133,7 @@ Deletion behaviour is declared separately, in the top-level
 it governs entity and file URIs as well as RO-Crate ones, so every
 implementation declares it, deposit or not.
 
-Deliberately *not* declared: whether finalise runs synchronously or
+Deliberately _not_ declared: whether finalise runs synchronously or
 asynchronously (server's discretion per request — one client code path
 handles both), and the RO-Crate visibility pattern (observable through
 behaviour; clients don't branch on it before acting).
@@ -154,7 +154,7 @@ and apply it consistently:
 - **Public surface**: RO-Crates are listable and retrievable by anyone, with
   `access.content` governing metadata-document retrieval. Recommended
   derivation: grant `content` access only if the caller has `metadata` access
-  to *every* entity materialised from the RO-Crate, since the deposited
+  to _every_ entity materialised from the RO-Crate, since the deposited
   metadata document is the union of their metadata.
 - **Depositor-only surface**: RO-Crate reads require the `write` scope — a
   management surface for depositors and curators, not a catalog surface.
@@ -164,21 +164,21 @@ is identical under both.
 
 ## The Endpoints
 
-| Operation | Purpose |
-| --- | --- |
-| [`POST /deposits`](/docs/api/create-deposit) | Open a deposit for a new RO-Crate |
-| [`POST /ro-crate/{id}/deposits`](/docs/api/create-update-deposit) | Open an update deposit for an existing RO-Crate |
-| [`GET /deposit/{id}`](/docs/api/get-deposit) | Deposit state, staged files, recorded errors; the polling resource |
-| [`PUT /deposit/{id}/metadata`](/docs/api/stage-deposit-metadata) | Stage the metadata document (full replace) |
-| [`PUT /deposit/{id}/file/{fileId}`](/docs/api/stage-deposit-file) | Stage a file (inline or presigned) |
-| [`DELETE /deposit/{id}/file/{fileId}`](/docs/api/unstage-deposit-file) | Remove a staged file |
-| [`POST /deposit/{id}/finalise`](/docs/api/finalise-deposit) | Validate, publish, materialise |
-| [`DELETE /deposit/{id}`](/docs/api/abort-deposit) | Abort an open deposit |
-| [`GET /ro-crates`](/docs/api/list-ro-crates) | List RO-Crates |
-| [`GET /ro-crate/{id}`](/docs/api/get-ro-crate) | Retrieve an RO-Crate |
-| [`GET /ro-crate/{id}/metadata`](/docs/api/get-ro-crate-metadata) | The deposited metadata document, verbatim |
-| [`DELETE /ro-crate/{id}`](/docs/api/delete-ro-crate) | Delete an RO-Crate |
-| [`DELETE /entity/{id}`](/docs/api/delete-entity) | Delete a contributor-less entity |
+| Operation                                                              | Purpose                                                            |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| [`POST /deposits`](/docs/api/create-deposit)                           | Open a deposit for a new RO-Crate                                  |
+| [`POST /ro-crate/{id}/deposits`](/docs/api/create-update-deposit)      | Open an update deposit for an existing RO-Crate                    |
+| [`GET /deposit/{id}`](/docs/api/get-deposit)                           | Deposit state, staged files, recorded errors; the polling resource |
+| [`PUT /deposit/{id}/metadata`](/docs/api/stage-deposit-metadata)       | Stage the metadata document (full replace)                         |
+| [`PUT /deposit/{id}/file/{fileId}`](/docs/api/stage-deposit-file)      | Stage a file (inline or presigned)                                 |
+| [`DELETE /deposit/{id}/file/{fileId}`](/docs/api/unstage-deposit-file) | Remove a staged file                                               |
+| [`POST /deposit/{id}/finalise`](/docs/api/finalise-deposit)            | Validate, publish, materialise                                     |
+| [`DELETE /deposit/{id}`](/docs/api/abort-deposit)                      | Abort an open deposit                                              |
+| [`GET /ro-crates`](/docs/api/list-ro-crates)                           | List RO-Crates                                                     |
+| [`GET /ro-crate/{id}`](/docs/api/get-ro-crate)                         | Retrieve an RO-Crate                                               |
+| [`GET /ro-crate/{id}/metadata`](/docs/api/get-ro-crate-metadata)       | The deposited metadata document, verbatim                          |
+| [`DELETE /ro-crate/{id}`](/docs/api/delete-ro-crate)                   | Delete an RO-Crate                                                 |
+| [`DELETE /entity/{id}`](/docs/api/delete-entity)                       | Delete a contributor-less entity                                   |
 
 The guides walk through the flows:
 
@@ -193,7 +193,7 @@ The guides walk through the flows:
 - **One code path for finalise**: branch on the deposit's returned `state`,
   not on an expectation of sync or async behaviour.
 - **Treat `entityIds` as live**: the materialised-entity list reflects the
-  *current* materialisation and can change as other deposits land.
+  _current_ materialisation and can change as other deposits land.
 - **Degrade gracefully**: `roCrateIds` and `roCrateId` are optional; absent
   means the implementation (or that resource) doesn't carry them, not that
   the resource is invalid.

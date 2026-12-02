@@ -527,12 +527,7 @@ paths:
                         minItems: 1
                         items:
                           $ref: "#/components/schemas/FilterRange"
-                  example:
-                    {
-                      "inLanguage": ["English", "Japanese"],
-                      "mediaType": ["image/png"],
-                      "createdAt": { "gte": "2020-01-01", "lte": "2020-12-31" },
-                    }
+                  example: { "inLanguage": ["English", "Japanese"], "mediaType": ["image/png"], "createdAt": { "gte": "2020-01-01", "lte": "2020-12-31" } }
                 facetSize:
                   type: object
                   description: |
@@ -585,11 +580,7 @@ paths:
                       required:
                         - lat
                         - lng
-                  example:
-                    {
-                      "topRight": { "lat": -33.7, "lng": 151.3 },
-                      "bottomLeft": { "lat": -34.1, "lng": 150.9 },
-                    }
+                  example: { "topRight": { "lat": -33.7, "lng": 151.3 }, "bottomLeft": { "lat": -34.1, "lng": 150.9 } }
                 geohashPrecision:
                   type: integer
                   minimum: 1
@@ -685,19 +676,8 @@ paths:
                         $ref: "#/components/schemas/FacetValue"
                     example:
                       {
-                        "inLanguage":
-                          [
-                            { "name": "English", "count": 100 },
-                            { "name": "Japanese", "count": 5 },
-                          ],
-                        "rootCollection":
-                          [
-                            {
-                              "name": "arcp://name,AuTS",
-                              "label": "Australian Twittersphere",
-                              "count": 7190,
-                            },
-                          ],
+                        "inLanguage": [{ "name": "English", "count": 100 }, { "name": "Japanese", "count": 5 }],
+                        "rootCollection": [{ "name": "arcp://name,AuTS", "label": "Australian Twittersphere", "count": 7190 }],
                       }
                   incompleteFacets:
                     type: array

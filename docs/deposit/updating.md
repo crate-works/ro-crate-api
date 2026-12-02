@@ -35,7 +35,7 @@ The common cases all fall out of this one rule:
 
 - **Fix a metadata typo**: stage the corrected metadata document, finalise. No files
   staged; everything carries forward. (There is no separate
-  replace-metadata-only fast path — this *is* it.)
+  replace-metadata-only fast path — this _is_ it.)
 - **Replace one recording**: stage the corrected metadata document (if the metadata
   changed) or none at all, stage the new bytes at the file's `@id`,
   finalise. Every other file carries forward.
@@ -62,7 +62,7 @@ so every file entity without staged bytes is simply unresolved.
   /ro-crate/{id}/deposits` time, recorded as the deposit's
   `createdAt`.
 - **Finalise replaces the RO-Crate wholesale.** The last finalise
-  wins *as a unit*: a published version is always exactly what one
+  wins _as a unit_: a published version is always exactly what one
   depositor described — never a mix of two sessions.
 - Concurrent open deposits against one RO-Crate are allowed.
   Implementations MAY reject a finalise whose baseline has been superseded

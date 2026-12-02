@@ -30,10 +30,12 @@ Entities (Collections, Objects, and MediaObjects) include both metadata and cont
 ```
 
 **Required Fields:**
+
 - **`metadata`** (boolean): Whether the current user has access to view the entity's metadata
 - **`content`** (boolean): Whether the current user has access to download or view the entity's content files
 
 **Optional Fields:**
+
 - **`metadataAuthorizationUrl`** (string): URL where users can request access to metadata when `metadata` is `false`
 - **`contentAuthorizationUrl`** (string): URL where users can request access to content when `content` is `false`
 
@@ -50,9 +52,11 @@ Files (accessed via `/files` endpoints) only include content access controls, as
 ```
 
 **Required Fields:**
+
 - **`content`** (boolean): Whether the current user has access to download the file
 
 **Optional Fields:**
+
 - **`contentAuthorizationUrl`** (string): URL where users can request access to content when `content` is `false`
 
 ### RO-Crate Access Structure
@@ -92,9 +96,9 @@ The authorization system provides maximum flexibility to implementors:
 
 - **Enrollment URL format**: Completely open to implementor design
 - **Authorization flow**: The process after visiting an enrollment URL is up to
-the implementor
+  the implementor
 - **Access determination**: How the API determines user access is
-implementation-specific
+  implementation-specific
 
 ## Access Scenarios and Examples
 
@@ -233,7 +237,7 @@ Most content publicly accessible with some restricted materials:
 
 - `metadata: true, content: true` - Open research data
 - `metadata: true, content: false` - Culturally sensitive materials requiring
-approval
+  approval
 
 ### Institutional Repositories
 
@@ -250,11 +254,11 @@ Both metadata and content require special authorization:
 ## Implementation Notes
 
 - Authorization URLs can point to any system: web forms, OAuth providers,
-institutional portals, etc.
+  institutional portals, etc.
 - The API does not prescribe the enrollment process - this is entirely up to
-the implementor
+  the implementor
 - Access permissions may be user-specific, time-based, or dependent on other
-factors
+  factors
 - Consider caching authorization decisions to improve performance
 - Ensure authorization URLs are accessible and provide clear instructions to
-users
+  users
