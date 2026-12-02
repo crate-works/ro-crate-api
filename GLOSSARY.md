@@ -47,3 +47,10 @@ A Filter that also reports counts of matching Entities for each of its values
 in search responses. Only `string`, `boolean` and `date` Filters can be
 Facets.
 _Avoid_: aggregation, bucket field
+
+**Facet value**:
+One value of a Facet in a search response, with its `name` (the value a client
+filters on), an optional `label` (the text a client shows) and its `count`.
+A `string` Facet can be incomplete: it returns only some of its Facet values,
+up to the size the implementation declares.
+_Avoid_: bucket
