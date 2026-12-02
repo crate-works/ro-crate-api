@@ -8,7 +8,7 @@ The specification uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 A **Breaking** change stops an existing server or client from working until it
 changes. Each breaking change says what to do.
 
-## [Unreleased]
+## [0.5.0] - 2026-12-02
 
 ### Added
 
