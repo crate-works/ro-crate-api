@@ -114,6 +114,10 @@ changes. Each breaking change says what to do.
   _What to do:_ servers that limit Facet values declare `facetSize`, accept
   `facetSize` in the request, and send `incompleteFacets`. Servers that return
   every Facet value change nothing.
+- **Breaking.** `limit` in the search request can be 0. The response then has
+  no entities, but has `total`, `facets` and `incompleteFacets` as usual. A
+  client uses it to get Facet values only, for example for "Show more".
+  _What to do:_ servers accept `limit: 0` and return an empty `entities`.
 - A Facet value's `name` is the value a client filters on. For a `string` or
   `boolean` facet, a client sends it unchanged in `filters`. For a `date`
   facet, it is the year, and a client sends a year range.

@@ -337,10 +337,11 @@ response contains, or `[]` when every facet is complete. In this example the
 
 To build "Show more", show the link only for a facet in `incompleteFacets`.
 When the user clicks it, send the same search again with `facetSize` for that
-facet, up to `max`. Other facets keep `default`:
+facet, up to `max`, and `limit: 0`, so the response has the Facet values but
+no entities. Other facets keep `default`:
 
 ```json
-{ "query": "language", "facetSize": { "inLanguage": 100 } }
+{ "query": "language", "limit": 0, "facetSize": { "inLanguage": 100 } }
 ```
 
 A request with `facetSize` is rejected with a 400 `ValidationError` when the
