@@ -4,9 +4,19 @@ update:
 autoDedupe: true
 saveTypes: true
 
+lockfile:
+  includeResolutionSettings: true
+
 allowBuilds:
+  # Transitive via sass; install only builds from source when asked, prebuilt binaries cover us.
   "@parcel/watcher": false
+  # Transitive via @docusaurus/faster; postinstall only falls back to a wasm build when the
+  # platform binary is missing.
   "@swc/core": false
+  # Transitive via @docusaurus/core; postinstall only prints a funding banner.
   core-js: false
-  lefthook: true # installs the git hooks
+  # Installs the git hooks.
+  lefthook: true
+  # Transitive via docusaurus-theme-openapi-docs; postinstall installs each codegen's own
+  # dependencies, which the docs' code samples don't need.
   postman-code-generators: false
