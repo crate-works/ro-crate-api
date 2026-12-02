@@ -6,7 +6,7 @@ mdx.format: md
 
 # The `segments` Extension
 
-Full-text search tells a user *which file* matched their query. For a
+Full-text search tells a user _which file_ matched their query. For a
 three-hundred-page PDF of field notes or an hour of transcribed audio, that is
 not enough — the user still has to hunt for the match inside the file. The
 `segments` extension closes that gap: each search hit can carry a list of

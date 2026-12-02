@@ -122,7 +122,7 @@ The RO-Crate API is developed as an open specification with input from:
 We welcome contributions from the community:
 
 - **Specification improvements**: Propose enhancements via GitHub issues
-- **Implementation feedback**: Share experiences from real-world deployments  
+- **Implementation feedback**: Share experiences from real-world deployments
 - **Documentation**: Help improve guides and examples
 - **Testing**: Validate the specification against different use cases
 
@@ -141,11 +141,11 @@ By standardizing access to RO-Crate collections, we're enabling:
 
 ### For Researchers
 
-- **Easier data discovery** across institutional boundaries  
+- **Easier data discovery** across institutional boundaries
 - **Simplified integration** with analysis tools and workflows
 - **Better reproducibility** through consistent data access patterns
 
-### For Institutions  
+### For Institutions
 
 - **Reduced integration costs** through shared API clients and tools
 - **Increased data discoverability** and citation

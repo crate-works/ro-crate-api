@@ -60,9 +60,9 @@ consumers a single authoritative definition.
 
 ### Registered Extensions
 
-| Identifier | Adds | Capability details |
-| --- | --- | --- |
-| [`segments`](./segments) | `searchExtra.segments` — structured drill-down locations (PDF pages, time-aligned annotations) for full-text search matches inside files | none |
+| Identifier               | Adds                                                                                                                                     | Capability details |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| [`segments`](./segments) | `searchExtra.segments` — structured drill-down locations (PDF pages, time-aligned annotations) for full-text search matches inside files | none               |
 
 ### Legacy Extensions
 

@@ -25,7 +25,7 @@ While RO-Crate defines excellent standards for metadata packaging, institutions
 need programmatic ways to:
 
 - **Discover** research data across repositories
-- **Access** metadata and files programmatically  
+- **Access** metadata and files programmatically
 - **Search** collections with complex queries
 - **Integrate** with existing research workflows
 - **Build** applications on top of research data
@@ -142,7 +142,7 @@ Choose your path based on your needs:
 New to the API? Start here for your first API call:
 → [Getting Started Guide](./getting-started/overview.md)
 
-### 🔑 **Authentication Setup**  
+### 🔑 **Authentication Setup**
 
 Need to access private data or set up authentication?
 → [Authentication Guide](./getting-started/authentication.md)

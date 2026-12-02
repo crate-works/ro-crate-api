@@ -17,26 +17,26 @@ formally registered as extensions.
   - **`collections`** (integer): The total number of collections in the subtree
   - **`objects`** (integer): The total number of objects in the subtree
   - **`subCollections`** (integer): The number of nested sub-collections within
-  this entity
+    this entity
   - **`files`** (integer): The number of individual files attached to or within
-  this entity's structure
+    this entity's structure
 
 ## Content Classification
 
 - **`language`** (array of strings): All languages contained in the sub-tree of
-entities. Useful for archives that store diverse linguistic data.
+  entities. Useful for archives that store diverse linguistic data.
   - Example: `["English", "Italian", "Mandarin"]`
 
 - **`communicationMode`** (array of strings): The modes of communication found
-in this sub-tree's data, such as speech, song, or sign.
+  in this sub-tree's data, such as speech, song, or sign.
   - Example: `["SpokenLanguage", "Song", "SignLanguage"]`
 
 - **`mediaType`** (array of strings): Media types (MIME types) of files within
-the sub-tree.
+  the sub-tree.
   - Example: `["audio/wav", "text/plain", "video/mp4"]`
 
 ## Access Control
 
 - **`accessControl`** (string): The level of access control required to view or
-download this entity.
+  download this entity.
   - Example: `"Public"`, `"Restricted"`, `"Private"`

@@ -36,33 +36,33 @@ All error responses follow a consistent JSON structure:
 
 ### 2xx Success
 
-| Code | Description | When it occurs |
-|------|-------------|----------------|
-| **200 OK** | Request successful | Normal successful responses |
-| **206 Partial Content** | Partial file download | Range requests for files |
+| Code                    | Description           | When it occurs              |
+| ----------------------- | --------------------- | --------------------------- |
+| **200 OK**              | Request successful    | Normal successful responses |
+| **206 Partial Content** | Partial file download | Range requests for files    |
 
 ### 3xx Redirection
 
-| Code | Description | When it occurs |
-|------|-------------|----------------|
+| Code          | Description        | When it occurs                               |
+| ------------- | ------------------ | -------------------------------------------- |
 | **302 Found** | Temporary redirect | File downloads (when not using `noRedirect`) |
 
 ### 4xx Client Errors
 
-| Code | Description | When it occurs |
-|------|-------------|----------------|
-| **400 Bad Request** | Invalid request parameters | Malformed requests, invalid filters, undeclared search types, sorts or geo, offsets past the result window |
-| **401 Unauthorized** | Authentication required | Missing or invalid credentials |
-| **403 Forbidden** | Access denied | Insufficient permissions |
-| **404 Not Found** | Resource not found | Invalid entity ID, file not found |
-| **416 Range Not Satisfiable** | Invalid range request | Bad Range header for file downloads |
-| **422 Unprocessable Entity** | Invalid query syntax | Advanced queries that do not parse or name undeclared fields |
-| **429 Too Many Requests** | Rate limit exceeded | Too many requests in time window |
+| Code                          | Description                | When it occurs                                                                                             |
+| ----------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **400 Bad Request**           | Invalid request parameters | Malformed requests, invalid filters, undeclared search types, sorts or geo, offsets past the result window |
+| **401 Unauthorized**          | Authentication required    | Missing or invalid credentials                                                                             |
+| **403 Forbidden**             | Access denied              | Insufficient permissions                                                                                   |
+| **404 Not Found**             | Resource not found         | Invalid entity ID, file not found                                                                          |
+| **416 Range Not Satisfiable** | Invalid range request      | Bad Range header for file downloads                                                                        |
+| **422 Unprocessable Entity**  | Invalid query syntax       | Advanced queries that do not parse or name undeclared fields                                               |
+| **429 Too Many Requests**     | Rate limit exceeded        | Too many requests in time window                                                                           |
 
 ### 5xx Server Errors
 
-| Code | Description | When it occurs |
-|------|-------------|----------------|
+| Code                          | Description  | When it occurs             |
+| ----------------------------- | ------------ | -------------------------- |
 | **500 Internal Server Error** | Server error | Unexpected server failures |
 
 ## Common Error Types
