@@ -34,7 +34,7 @@ info:
 
     ## Search
 
-    Basic search, filters and sorting are core. Advanced search, geo and facets are optional. Every implementation declares in `GET /capabilities` which search types, geo support, sorts, filters and facets it provides, and rejects a request that uses anything it did not declare. A query means the same thing on every implementation that accepts it.
+    Basic search, filters and sorting are core. Advanced search, geo and facets are optional. Every implementation declares in `GET /capabilities` which search types, geo support, sorts, filters, facets and facet sizes it provides, and rejects a request that uses anything it did not declare. A query means the same thing on every implementation that accepts it.
 
   contact:
     name: Issues
@@ -533,6 +533,16 @@ paths:
                       "mediaType": ["image/png"],
                       "createdAt": { "gte": "2020-01-01", "lte": "2020-12-31" },
                     }
+                facetSize:
+                  type: object
+                  description: |
+                    The number of Facet values to return for each named `string` facet, as a map of facet name to size. A `string` facet not in the map returns at most `search.facetSize.default` Facet values. A client uses it to show more Facet values of a facet listed in `incompleteFacets`.
+
+                    A request MUST be rejected with a 400 `ValidationError` when the implementation does not declare `search.facetSize` in `/capabilities`, a key is not a `string` facet declared in `search.facets`, or a value is less than 1 or greater than `search.facetSize.max`.
+                  additionalProperties:
+                    type: integer
+                    minimum: 1
+                  example: { "inLanguage": 100 }
                 boundingBox:
                   type: object
                   description: |
@@ -626,6 +636,8 @@ paths:
             examples:
               SearchRequest:
                 $ref: "#/components/examples/SearchRequest"
+              ShowMoreSearchRequest:
+                $ref: "#/components/examples/ShowMoreSearchRequest"
               AntimeridianSearchRequest:
                 $ref: "#/components/examples/AntimeridianSearchRequest"
 
@@ -661,23 +673,13 @@ paths:
                     description: |
                       Facet counts for the search, keyed by the facet fields declared in `/capabilities` under `search.facets`. When the implementation declares any facets, `facets` MUST be present with every declared key; a facet with no matches has an empty array. When it declares none, `facets` MAY be omitted.
 
-                      Buckets for a `string` or `boolean` facet are ordered by `count`, highest first, with ties ordered by `name`.
+                      Facet values of a `string` or `boolean` facet are ordered by `count`, highest first, with ties ordered by `name`. When the implementation declares `search.facetSize`, a `string` facet MUST return at most its requested size (else `search.facetSize.default`) Facet values, the ones with the highest counts, and MUST be listed in `incompleteFacets` when it has more.
 
-                      A `date` facet has one bucket per UTC year that has matches. `name` is the year as four digits, zero-padded (`"2001"`, `"0850"`), and buckets are ordered by year, oldest first.
+                      A `date` facet has one Facet value per UTC year that has matches. `name` is the year as four digits, zero-padded (`"2001"`, `"0850"`), and Facet values are ordered by year, oldest first.
                     additionalProperties:
                       type: array
                       items:
-                        type: object
-                        required:
-                          - name
-                          - count
-                        properties:
-                          name:
-                            type: string
-                            description: The facet value or label.
-                          count:
-                            type: integer
-                            description: Number of results that match this facet value.
+                        $ref: "#/components/schemas/FacetValue"
                     example:
                       {
                         "inLanguage":
@@ -685,7 +687,25 @@ paths:
                             { "name": "English", "count": 100 },
                             { "name": "Japanese", "count": 5 },
                           ],
+                        "rootCollection":
+                          [
+                            {
+                              "name": "arcp://name,AuTS",
+                              "label": "Australian Twittersphere",
+                              "count": 7190,
+                            },
+                          ],
                       }
+                  incompleteFacets:
+                    type: array
+                    uniqueItems: true
+                    items:
+                      type: string
+                    description: |
+                      The `string` facets, declared in `search.facets`, that have more Facet values than this response contains.
+
+                      When the implementation declares `search.facetSize`, `incompleteFacets` MUST be present, and is `[]` when every facet is complete. When it does not, every facet is complete and `incompleteFacets` MAY be omitted.
+                    example: ["inLanguage"]
                   geohashGrid:
                     type: object
                     description: Present when the request sends `boundingBox` and `geohashPrecision`. Counts of matching Entities in each geohash cell at the requested precision, keyed by geohash.
@@ -695,8 +715,10 @@ paths:
               examples:
                 SearchResponse:
                   $ref: "#/components/examples/SearchResponse"
+                LightweightSearchResponse:
+                  $ref: "#/components/examples/LightweightSearchResponse"
         "400":
-          description: Bad Request - Invalid search parameters, or a search type, sort, filter, geo parameter or result window the implementation does not support
+          description: Bad Request - Invalid search parameters, or a search type, sort, filter, facet size, geo parameter or result window the implementation does not support
           content:
             application/json:
               schema:
@@ -2092,7 +2114,7 @@ components:
     SearchCapability:
       type: object
       description: |
-        Declares what the implementation's search endpoint supports — the search types, geo support, the filters that may be used in search requests and the facets returned in search responses.
+        Declares what the implementation's search endpoint supports — the search types, geo support, the filters that may be used in search requests, the facets returned in search responses and their facet sizes.
 
         Every field declared in `facets` MUST also be declared in `filters`, so that clients can always turn a facet value the user clicks into a filter on the next request (for a `date` facet, as a year range). Filter-only fields are permitted.
       required:
@@ -2110,6 +2132,8 @@ components:
           minimum: 1
           description: The largest `offset + limit` that `POST /search` serves. A request past it MUST be rejected with a 400 `ValidationError`. Absent means no limit.
           example: 10000
+        facetSize:
+          $ref: "#/components/schemas/FacetSizeCapability"
         filters:
           type: object
           description: The fields that may be used in the search request's `filters` object, as a map of field name to a declaration of the field's type and display label. Requests using a field not declared here MUST be rejected with a 400 `ValidationError`.
@@ -2129,7 +2153,7 @@ components:
           description: |
             The facet fields the implementation supports in search responses, as a map of facet field name to its declaration. Every field listed here MUST also appear in `filters`, with type `string`, `boolean` or `date`; a `number` filter cannot be a facet. An implementation that supports no facets declares `{}`.
 
-            A `date` facet's buckets are UTC years. To filter on one, a client sends the year as a range: `{ "gte": "2001-01-01", "lte": "2001-12-31" }`.
+            A `date` facet's Facet values are UTC years; `FacetValue` describes how to filter on one.
           additionalProperties:
             $ref: "#/components/schemas/FacetCapability"
           example:
@@ -2258,6 +2282,50 @@ components:
           type: string
           description: An optional human-readable display label for the facet field.
           example: Language
+    FacetSizeCapability:
+      type: object
+      description: |
+        The limit on the number of Facet values a `string` facet returns in a search response. Absent means no limit: every facet returns every Facet value. An implementation that returns only some Facet values of a facet MUST declare it. `boolean` and `date` facets always return every Facet value.
+
+        An implementation that limits Facet values but does not let clients ask for more declares `max` equal to `default`.
+      required:
+        - default
+        - max
+      properties:
+        default:
+          type: integer
+          minimum: 1
+          description: The number of Facet values a `string` facet returns when the request does not name it in `facetSize`.
+          example: 20
+        max:
+          type: integer
+          minimum: 1
+          description: The largest size a request may ask for in `facetSize`. MUST be greater than or equal to `default`.
+          example: 200
+    FacetValue:
+      type: object
+      description: |
+        One value of a facet in a search response, with the number of matching Entities.
+
+        A client shows `label` when it is present, else `name`, and filters on `name`. `label` is not unique: two Facet values can have the same `label`, and a client tells them apart by `name`.
+      required:
+        - name
+        - count
+      properties:
+        name:
+          type: string
+          description: |
+            The value. For a `string` or `boolean` facet, it is the exact filter value: a client sends it unchanged in `filters`. For a `boolean` facet, it is `"true"` or `"false"`. For a `date` facet, it is the year, and a client filters on it with a range: `{ "gte": "1965-01-01", "lte": "1965-12-31" }`.
+          example: arcp://name,AuTS
+        label:
+          type: string
+          minLength: 1
+          description: Text to show for the value. An implementation SHOULD omit it when it is the same as `name`.
+          example: Australian Twittersphere
+        count:
+          type: integer
+          description: The number of matching Entities with this value.
+          example: 7190
     FilterCapability:
       type: object
       description: |
@@ -3066,12 +3134,18 @@ components:
           geo:
             supported: true
           maxResultWindow: 10000
+          facetSize:
+            default: 20
+            max: 200
           filters:
             inLanguage:
               type: "string"
               label: "Language"
             mediaType:
               type: "string"
+            rootCollection:
+              type: "string"
+              label: "Collection"
             createdAt:
               type: "date"
               label: "Date created"
@@ -3079,6 +3153,8 @@ components:
             inLanguage:
               label: "Language"
             mediaType: {}
+            rootCollection:
+              label: "Collection"
             createdAt:
               label: "Date created"
 
@@ -3222,6 +3298,15 @@ components:
         offset: 0
         sort: "name"
         order: "desc"
+        facetSize:
+          inLanguage: 2
+
+    ShowMoreSearchRequest:
+      summary: Example search asking for more Facet values of one facet
+      value:
+        query: "language"
+        facetSize:
+          inLanguage: 100
 
     AntimeridianSearchRequest:
       summary: Example search across the antimeridian, around Fiji
@@ -3237,7 +3322,7 @@ components:
         geohashPrecision: 3
 
     SearchResponse:
-      summary: Example search response with facets
+      summary: Example search response with facets, for the example search request
       value:
         total: 15
         searchTime: 42.34
@@ -3306,14 +3391,42 @@ components:
               count: 8
             - name: "text/plain"
               count: 7
+          rootCollection:
+            - name: "https://catalog.paradisec.org.au/repository/NT1"
+              label: "South Efate (Vanuatu)"
+              count: 15
           createdAt:
             - name: "1965"
               count: 9
             - name: "1972"
               count: 6
+        incompleteFacets:
+          - "inLanguage"
         geohashGrid:
           r3gx: 5
           r3gy: 3
+
+    LightweightSearchResponse:
+      summary: Example search response from an implementation with no facets
+      value:
+        total: 1
+        searchTime: 3.1
+        entities:
+          - id: "https://catalog.paradisec.org.au/repository/NT1/001"
+            name: "Recordings of West Alor languages"
+            description: "A compilation of recordings featuring various West Alor languages"
+            entityType: "http://pcdm.org/models#Collection"
+            memberOf:
+              id: "https://catalog.paradisec.org.au/repository/NT1"
+              name: "South Efate (Vanuatu)"
+            rootCollection:
+              id: "https://catalog.paradisec.org.au/repository/NT1"
+              name: "South Efate (Vanuatu)"
+            metadataLicenseId: "https://catalog.paradisec.org.au/licenses/metadata"
+            contentLicenseId: "https://catalog.paradisec.org.au/licenses/content"
+            access:
+              metadata: true
+              content: false
 
     ValidationErrorResponse:
       summary: Example validation error response

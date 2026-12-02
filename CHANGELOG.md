@@ -18,6 +18,18 @@ changes. Each breaking change says what to do.
 - An optional `position` on each `ValidationError` violation. For an error in
   a search query, it is the 0-based offset, in Unicode code points, where the
   error was found.
+- An optional `label` on each Facet value in a search response: the text to
+  show for the value. A client shows `label` when it is present, else `name`,
+  and filters on `name`. `label` is not unique. A server should omit it when it
+  is the same as `name`.
+- `search.facetSize` in `/capabilities`. It is optional. `default` is the
+  number of Facet values a `string` facet returns, and `max` is the largest
+  number a search request may ask for. Absent means no limit.
+- An optional `facetSize` in the search request. It asks for a number of Facet
+  values for each named `string` facet, up to `search.facetSize.max`.
+- `incompleteFacets` in the search response. It lists the facets that have
+  more Facet values than the response contains. It is present whenever the
+  server declares `search.facetSize`.
 
 ### Changed
 
@@ -96,6 +108,15 @@ changes. Each breaking change says what to do.
   `ValidationError`.
   _What to do:_ servers that treat such a box as empty or invalid search the
   two longitude ranges on each side of 180°.
+- **Breaking.** A server may return only some Facet values of a `string`
+  facet, and only if it declares `search.facetSize`. `boolean` and `date`
+  facets always return every Facet value.
+  _What to do:_ servers that limit Facet values declare `facetSize`, accept
+  `facetSize` in the request, and send `incompleteFacets`. Servers that return
+  every Facet value change nothing.
+- A Facet value's `name` is the value a client filters on. For a `string` or
+  `boolean` facet, a client sends it unchanged in `filters`. For a `date`
+  facet, it is the year, and a client sends a year range.
 
 ### Fixed
 

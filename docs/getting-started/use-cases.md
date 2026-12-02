@@ -317,9 +317,30 @@ curl -X POST https://data.ldaca.edu.au/api/search \
       {"name": "audio/wav", "count": 67},
       {"name": "text/plain", "count": 45},
       {"name": "video/mp4", "count": 23}
+    ],
+    "rootCollection": [
+      {"name": "arcp://name,AuTS", "label": "Australian Twittersphere", "count": 98},
+      {"name": "arcp://name,COOEE", "label": "Corpus of Oz Early English", "count": 58}
     ]
-  }
+  },
+  "incompleteFacets": ["inLanguage"]
 }
+```
+
+Show each value's `label` when it has one, else its `name`, and filter on
+`name`:
+
+```json
+{ "filters": { "rootCollection": ["arcp://name,AuTS"] } }
+```
+
+`incompleteFacets` lists the facets with more values than the response
+contains (the `inLanguage` list above is shortened). Show a "Show more" link on those, and when it is clicked, repeat the
+search with `facetSize` for that facet, up to `search.facetSize.max` in
+[`/capabilities`](./capabilities.md#searchfacetsize):
+
+```json
+{ "query": "language", "facetSize": { "inLanguage": 100 } }
 ```
 
 ## Performance Tips

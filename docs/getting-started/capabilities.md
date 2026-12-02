@@ -38,14 +38,17 @@ it instead of relying on per-archive configuration or probing responses.
     },
     "geo": { "supported": true },
     "maxResultWindow": 10000,
+    "facetSize": { "default": 20, "max": 200 },
     "filters": {
       "inLanguage": { "type": "string", "label": "Language" },
       "mediaType": { "type": "string" },
+      "rootCollection": { "type": "string", "label": "Collection" },
       "createdAt": { "type": "date", "label": "Date created" }
     },
     "facets": {
       "inLanguage": { "label": "Language" },
       "mediaType": {},
+      "rootCollection": { "label": "Collection" },
       "createdAt": { "label": "Date created" }
     }
   }
@@ -253,10 +256,30 @@ An implementation that supports no facets declares `{}`, and its search
 responses may omit `facets`. Otherwise every search response includes
 `facets` with every declared key; a facet with no matches has an empty array.
 
-Buckets for a `string` or `boolean` facet are ordered by count, highest first,
-with ties ordered by name. A `date` facet has one bucket per UTC year that has
-matches, named with the year as four digits (zero-padded, so `"0850"`) and
-ordered oldest first:
+Each facet is an array of Facet values. A Facet value has a `name`, a `count`
+and an optional `label`. Show `label` when it is present, else `name`, and
+filter on `name`:
+
+```json
+{
+  "facets": {
+    "rootCollection": [
+      { "name": "arcp://name,AuTS", "label": "Australian Twittersphere", "count": 7190 }
+    ],
+    "mediaType": [{ "name": "text/plain", "count": 18 }]
+  }
+}
+```
+
+A click on the first value sends `"rootCollection": ["arcp://name,AuTS"]` in
+`filters`. `label` is not unique, so identify Facet values by `name`. A
+selected filter value can be missing from `facets`, for example when the
+search matches nothing; show its `name`.
+
+Facet values of a `string` or `boolean` facet are ordered by count, highest
+first, with ties ordered by `name`. A `date` facet has one Facet value per UTC
+year that has matches, named with the year as four digits (zero-padded, so
+`"0850"`) and ordered oldest first:
 
 ```json
 {
@@ -269,8 +292,8 @@ ordered oldest first:
 }
 ```
 
-To filter on a date bucket, send its year as a range, not as an exact value.
-The exact value `"1965"` is a partial date, which is rejected:
+To filter on a date Facet value, send its year as a range, not as an exact
+value. The exact value `"1965"` is a partial date, which is rejected:
 
 ```json
 {
@@ -282,6 +305,48 @@ The exact value `"1965"` is a partial date, which is rejected:
 
 Several selected years become an array of ranges, as in
 [`search.filters`](#searchfilters).
+
+### `search.facetSize`
+
+The limit on how many Facet values a `string` facet returns, and how many a
+client may ask for. Absent means no limit: every facet returns every Facet
+value. An implementation that returns only some Facet values of a facet must
+declare it. `boolean` and `date` facets always return every Facet value.
+
+```json
+{ "facetSize": { "default": 20, "max": 200 } }
+```
+
+- **`default`**: the number of Facet values each `string` facet returns, the
+  ones with the highest counts.
+- **`max`**: the largest number a request may ask for. It is at least
+  `default`. An implementation that limits Facet values without letting
+  clients ask for more declares `max` equal to `default`.
+
+When `facetSize` is declared, every search response includes
+`incompleteFacets`: the `string` facets that have more Facet values than the
+response contains, or `[]` when every facet is complete. In this example the
+`inLanguage` list is shortened; the response has `default` Facet values:
+
+```json
+{
+  "facets": { "inLanguage": [{ "name": "English", "count": 412 }, ...] },
+  "incompleteFacets": ["inLanguage"]
+}
+```
+
+To build "Show more", show the link only for a facet in `incompleteFacets`.
+When the user clicks it, send the same search again with `facetSize` for that
+facet, up to `max`. Other facets keep `default`:
+
+```json
+{ "query": "language", "facetSize": { "inLanguage": 100 } }
+```
+
+A request with `facetSize` is rejected with a 400 `ValidationError` when the
+implementation does not declare `search.facetSize`, when a key is not a
+`string` facet declared in `search.facets`, or when a value is greater than
+`max`.
 
 ## Using Capabilities
 
