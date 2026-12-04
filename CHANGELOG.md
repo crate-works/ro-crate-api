@@ -8,6 +8,26 @@ The specification uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 A **Breaking** change stops an existing server or client from working until it
 changes. Each breaking change says what to do.
 
+## [0.6.0] - 2026-12-04
+
+### Changed
+
+- **Breaking.** `/capabilities` declares the sorts for each endpoint, in the
+  required maps `entities.sorts`, `files.sorts` and `search.sorts`. They
+  replace the top-level `sorts`. `entities.sorts` and `files.sorts` always
+  include `id`. `search.sorts` can be empty, so `id` might not be valid on
+  `/search`. Each endpoint rejects a sort that is not in its own map with a
+  400 `ValidationError`, except `relevance`, which is always valid on
+  `/search`.
+  _What to do:_ servers declare all three maps, and reject any other sort.
+  Clients build each sort menu from the map for the endpoint it calls, and add
+  `relevance` to the search menu.
+- **Breaking.** On `GET /files`, `sort` is now any sort that the server
+  declares, not a fixed list. Only `id` is always available. Every sort must
+  give the same order on every page of the same request.
+  _What to do:_ servers that sort files on a field with duplicate values add
+  a tie-breaker, such as `id`. Clients send only the sorts in `files.sorts`.
+
 ## [0.5.0] - 2026-12-02
 
 ### Added

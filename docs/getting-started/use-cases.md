@@ -349,7 +349,7 @@ the Facet values without the entities again:
 
 1. **Use appropriate page sizes**: 50-100 entities per request
 2. **Implement caching**: Cache frequently accessed entities
-3. **Sort from capabilities**: Use a `sort` declared in `/capabilities`; every sort keeps the same order across pages
+3. **Sort from capabilities**: Use a `sort` that `/capabilities` declares for the endpoint; every sort keeps the same order across pages
 4. **Respect rate limits**: Add delays between requests
 5. **Use specific filters**: Reduce result sets with targeted filters
 6. **Batch operations**: Group related requests together
