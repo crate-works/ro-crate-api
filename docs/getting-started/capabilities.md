@@ -14,7 +14,7 @@ it instead of relying on per-archive configuration or probing responses.
 
 ```json
 {
-  "apiVersion": "0.5.0",
+  "apiVersion": "0.6.0",
   "deposit": {
     "supported": true,
     "idMinting": "both",
@@ -24,10 +24,17 @@ it instead of relying on per-archive configuration or probing responses.
   "extensions": {
     "segments": {}
   },
-  "sorts": {
-    "id": { "label": "Identifier" },
-    "name": { "label": "Name" },
-    "originatedOn": { "label": "Origination date" }
+  "entities": {
+    "sorts": {
+      "id": { "label": "Identifier" },
+      "name": { "label": "Name" }
+    }
+  },
+  "files": {
+    "sorts": {
+      "id": { "label": "Identifier" },
+      "filename": { "label": "Filename" }
+    }
   },
   "search": {
     "searchTypes": {
@@ -35,6 +42,10 @@ it instead of relying on per-archive configuration or probing responses.
       "advanced": {
         "fields": { "name": { "label": "Title" }, "description": {} }
       }
+    },
+    "sorts": {
+      "name": { "label": "Name" },
+      "originatedOn": { "label": "Origination date" }
     },
     "geo": { "supported": true },
     "maxResultWindow": 10000,
@@ -122,20 +133,27 @@ Detection is a simple key lookup: an archive supports segments exactly when
 [Extensions guide](/docs/extensions) for the extension model and the rules
 clients must follow.
 
-### `sorts`
+### `entities.sorts`, `files.sorts` and `search.sorts`
 
-The sorts the implementation supports on `POST /search` and `GET /entities`,
-as a map of sort name to its declaration, with an optional display `label`.
-Build one sort menu from this map for search results and Entity lists. Every
-sort supports both `asc` and `desc`.
+The sorts each endpoint supports, as a map of sort name to its declaration,
+with an optional display `label`. Build each sort menu from the map for the
+endpoint it calls, and add `relevance` to the search menu:
 
-`id` is always declared: it is the default for `GET /entities`. `relevance` is
-never declared: it is always available on `POST /search` (and is its default),
-and never on `GET /entities`. A request using any other sort that is not
-declared here is rejected with a 400 `ValidationError`.
+| Endpoint        | Declared in      | Default     |
+| --------------- | ---------------- | ----------- |
+| `GET /entities` | `entities.sorts` | `id`        |
+| `GET /files`    | `files.sorts`    | `id`        |
+| `POST /search`  | `search.sorts`   | `relevance` |
 
-Every sort gives the same order on every page of the same request, so paging
-never repeats or skips an Entity. The implementation chooses how to break ties.
+`entities.sorts` and `files.sorts` always include `id`. `search.sorts` can be
+empty. `relevance` is never declared: it is always available on
+`POST /search`, and never on the other endpoints. A request using any other
+sort that its endpoint does not declare is rejected with a 400
+`ValidationError`.
+
+Every sort supports both `asc` and `desc`, and gives the same order on every
+page of the same request, so paging never repeats or skips a result. The
+implementation chooses how to break ties.
 
 ### `search.searchTypes`
 
